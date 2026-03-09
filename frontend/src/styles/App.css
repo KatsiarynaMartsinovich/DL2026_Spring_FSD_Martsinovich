@@ -1,0 +1,55 @@
+body {
+  margin: 0;
+  font-family: Arial;
+  background: 
+    url("https://abrakadabra.fun/uploads/posts/2022-03/1646889036_3-abrakadabra-fun-p-temno-sinii-fon-odnotonnii-visokoe-kachest-4.jpg") center/cover no-repeat,
+    #040838;
+}
+
+.app {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.card {
+  width: 900px;
+  min-height: 550px;
+  padding: 40px;
+  border-radius: 30px;
+  background: rgba(87, 117, 144, 0.6);  
+  color: white;
+}
+
+.search {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+.search input {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+}
+
+.search button {
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: none;
+  background: #5a7bd6;
+  color: white;
+  cursor: pointer;
+}
+
+.weather {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.temperature {
+  font-size: 70px;
+}
