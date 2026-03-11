@@ -77,3 +77,40 @@ h1 {
   100% { transform: rotate(360deg); }
 }
 
+.weather {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 50px;
+}
+
+.weather-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.temperature {
+  font-size: 84px;
+  font-weight: bold;
+}
+
+.description {
+  font-size: 28px;
+}
+
+.weather-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.weather-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+}
+
+.feels {
+  font-size: 18px;
+}

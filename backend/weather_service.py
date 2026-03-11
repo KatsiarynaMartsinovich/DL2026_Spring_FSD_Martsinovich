@@ -36,6 +36,10 @@ def get_weather_by_coords(lat: float, lon: float):
 def format_weather(data):
     return {
         "temperature": round(data["main"]["temp"]),
+        "feels_like": round(data["main"]["feels_like"]),
+        "humidity": data["main"]["humidity"],
+        "pressure": data["main"]["pressure"],
+        "wind_speed": round(data["wind"]["speed"]),
         "description": data["weather"][0]["description"],
         "icon": data["weather"][0]["icon"],
         "city": data["name"]
