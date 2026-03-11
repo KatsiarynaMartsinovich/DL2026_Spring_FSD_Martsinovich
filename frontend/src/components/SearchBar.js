@@ -1,12 +1,19 @@
-import React, { useState } from "react";
+import React from "react";
 
-function SearchBar({ onSearch, onDetect }) {
-
-  const [city, setCity] = useState("");
+function SearchBar({ city, setCity, onSearch, onDetect }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSearch(city);
+
+    if (city.trim() !== "") {
+      onSearch(city);
+    }
+  };
+
+  const handleBlur = () => {
+    if (city.trim() !== "") {
+      onSearch(city);
+    }
   };
 
   return (
@@ -17,16 +24,10 @@ function SearchBar({ onSearch, onDetect }) {
         placeholder="Введите город"
         value={city}
         onChange={(e) => setCity(e.target.value)}
+        onBlur={handleBlur}
       />
 
-      <button type="submit">
-        Найти
-      </button>
-
-      <button
-        type="button"
-        onClick={onDetect}
-      >
+      <button type="button" onClick={onDetect}>
         Найти меня
       </button>
 
