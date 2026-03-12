@@ -10,28 +10,25 @@ function SearchBar({ city, setCity, onSearch, onDetect }) {
     }
   };
 
-  const handleBlur = () => {
-    if (city.trim() !== "") {
-      onSearch(city);
-    }
-  };
-
   return (
-    <form className="search" onSubmit={handleSubmit}>
+    <div className="search-row">
 
-      <input
-        type="text"
-        placeholder="Введите город"
-        value={city}
-        onChange={(e) => setCity(e.target.value)}
-        onBlur={handleBlur}
-      />
+      <form className="search" onSubmit={handleSubmit}>
+        <input
+          type="text"
+          placeholder="Введите город"
+          value={city}
+          onChange={(e) => setCity(e.target.value)}
+        />
 
-      <button type="button" onClick={onDetect}>
+        <button type="submit">OK</button>
+      </form>
+
+      <button type="button" className="detect-btn" onClick={onDetect}>
         Найти меня
       </button>
 
-    </form>
+    </div>
   );
 }
 

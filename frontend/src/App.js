@@ -55,9 +55,9 @@ function App() {
           onDetect={detectLocation}
         />
 
-        {loading && <div className="loader"></div>}
-          
-        {weather && !loading && <WeatherCard weather={weather} />}
+      {loading && <div className="loader"></div>}
+        
+      {weather && !loading && <WeatherCard weather={weather} />}
 
       </div>
 

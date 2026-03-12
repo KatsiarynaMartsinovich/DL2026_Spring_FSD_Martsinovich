@@ -29,24 +29,46 @@ h1 {
 }
 
 .search {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 30px;
+  position: relative;
+  width: 100%;
 }
 
 .search input {
-  flex: 1;
-  padding: 10px;
+  width: 100%;
+  padding: 15px;
+  padding-right: 70px;
   border-radius: 10px;
   border: none;
   font-size: 17px;
+  box-sizing: border-box;
 }
 
-.search button {
+.search button[type="submit"] {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  padding: 0 20px;
+  border-radius: 0 10px 10px 0;
+  border: none;
+  width: 60px;
+  background: #A4243B;
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.search-row {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.detect-btn {
   padding: 10px 20px;
   border-radius: 10px;
   border: none;
-  width: 250px;
+  width: 300px;
   font-size: 17px;
   background: #A4243B;
   color: white;
