@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import SearchBar from "./components/SearchBar";
 import WeatherCard from "./components/WeatherCard";
 import DaysBar from "./components/DaysBar";
+import ErrorMessage from "./components/ErrorMessage";
 
 import {
   getWeatherByCity,
@@ -16,42 +17,86 @@ function App() {
   const [city, setCity] = useState("");
   const [loading, setLoading] = useState(false);
   const [activeDay, setActiveDay] = useState(-1);
+  const [error, setError] = useState(null);
 
   const searchCity = async (cityName) => {
+    if (!cityName.trim()) {
+      setError("Введите название города");
+      return;
+    }
 
     setLoading(true);
+    setError(null);
 
-    const current = await getWeatherByCity(cityName);
-    const forecastData = await getForecast(cityName);
+    try {
+      const current = await getWeatherByCity(cityName);
+      const forecastData = await getForecast(cityName);
 
-    setWeather(current);
-    setForecast(forecastData);
-    setCity(cityName);
-    setActiveDay(-1);
-
-    setLoading(false);
+      setWeather(current);
+      setForecast(forecastData);
+      setCity(cityName);
+      setActiveDay(-1);
+    } catch (err) {
+      setError(err.message);
+      setWeather(null);
+      setForecast([]);
+      setCity("");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const detectLocation = () => {
-
     setLoading(true);
+    setError(null);
 
-    navigator.geolocation.getCurrentPosition(async (position) => {
-
-      const lat = position.coords.latitude;
-      const lon = position.coords.longitude;
-
-      const data = await getWeatherByCoords(lat, lon);
-
-      const forecastData = await getForecast(data.city);
-
-      setWeather(data);
-      setForecast(forecastData);
-      setCity(data.city);
-      setActiveDay(-1);
-
+    if (!navigator.geolocation) {
+      setError("Геолокация не поддерживается вашим браузером");
       setLoading(false);
-    });
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+
+          const data = await getWeatherByCoords(lat, lon);
+          const forecastData = await getForecast(data.city);
+
+          setWeather(data);
+          setForecast(forecastData);
+          setCity(data.city);
+          setActiveDay(-1);
+        } catch (err) {
+          setError(err.message);
+          setWeather(null);
+          setForecast([]);
+          setCity("");
+        } finally {
+          setLoading(false);
+        }
+      },
+      (error) => {
+        let errorMessage = "Ошибка при определении местоположения";
+        switch(error.code) {
+          case error.PERMISSION_DENIED:
+            errorMessage = "Доступ к геолокации запрещен";
+            break;
+          case error.POSITION_UNAVAILABLE:
+            errorMessage = "Информация о местоположении недоступна";
+            break;
+          case error.TIMEOUT:
+            errorMessage = "Время ожидания геолокации истекло";
+            break;
+          default:
+            errorMessage = "Неизвестная ошибка геолокации";
+        }
+        setError(errorMessage);
+        setLoading(false);
+      }
+    );
   };
 
   const displayedWeather =
@@ -71,7 +116,7 @@ function App() {
           onDetect={detectLocation}
         />
 
-        {forecast.length > 0 && (
+        {forecast.length > 0 && !error && (
           <DaysBar
             forecast={forecast}
             activeDay={activeDay}
@@ -81,7 +126,9 @@ function App() {
 
         {loading && <div className="loader"></div>}
 
-        {displayedWeather && !loading && (
+        {error && <ErrorMessage message={error} />}
+
+        {displayedWeather && !loading && !error && (
           <WeatherCard weather={displayedWeather} />
         )}
 

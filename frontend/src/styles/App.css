@@ -168,3 +168,34 @@ h1 {
 .day div:first-child{
   font-weight:bold;
 }
+
+.error-message {
+  text-align: center;
+  padding: 20px 0px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+}
+
+.error-message h2 {
+  color: #ff6b6b;
+  margin: 15px 0 10px;
+  font-size: 28px;
+}
+
+.error-message p {
+  font-size: 24px;
+  margin: 10px 0;
+  color: #fff;
+}
+
+.error-message ul {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+}
+
+.error-message li {
+  margin: 5px 0;
+  color: #fff;
+  font-size: 18px;
+}
