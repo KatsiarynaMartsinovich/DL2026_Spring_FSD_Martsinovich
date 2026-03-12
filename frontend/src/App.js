@@ -1,29 +1,41 @@
 import React, { useState } from "react";
 import SearchBar from "./components/SearchBar";
 import WeatherCard from "./components/WeatherCard";
-import { getWeatherByCity, getWeatherByCoords } from "./services/api";
+import DaysBar from "./components/DaysBar";
+
+import {
+  getWeatherByCity,
+  getWeatherByCoords,
+  getForecast
+} from "./services/api";
 
 function App() {
 
   const [weather, setWeather] = useState(null);
+  const [forecast, setForecast] = useState([]);
   const [city, setCity] = useState("");
   const [loading, setLoading] = useState(false);
+  const [activeDay, setActiveDay] = useState(-1);
 
   const searchCity = async (cityName) => {
-    setLoading(true);
-    setWeather(null);
 
-    const data = await getWeatherByCity(cityName);
-    setWeather(data);
+    setLoading(true);
+
+    const current = await getWeatherByCity(cityName);
+    const forecastData = await getForecast(cityName);
+
+    setWeather(current);
+    setForecast(forecastData);
     setCity(cityName);
+    setActiveDay(-1);
 
     setLoading(false);
   };
 
   const detectLocation = () => {
+
     setLoading(true);
-    setWeather(null);
-    
+
     navigator.geolocation.getCurrentPosition(async (position) => {
 
       const lat = position.coords.latitude;
@@ -31,15 +43,19 @@ function App() {
 
       const data = await getWeatherByCoords(lat, lon);
 
-      setWeather(data);
+      const forecastData = await getForecast(data.city);
 
-      if (data.city) {
-        setCity(data.city);
-      }
+      setWeather(data);
+      setForecast(forecastData);
+      setCity(data.city);
+      setActiveDay(-1);
 
       setLoading(false);
     });
   };
+
+  const displayedWeather =
+    activeDay === -1 ? weather : forecast[activeDay];
 
   return (
     <div className="app">
@@ -55,9 +71,19 @@ function App() {
           onDetect={detectLocation}
         />
 
-      {loading && <div className="loader"></div>}
-        
-      {weather && !loading && <WeatherCard weather={weather} />}
+        {forecast.length > 0 && (
+          <DaysBar
+            forecast={forecast}
+            activeDay={activeDay}
+            setActiveDay={setActiveDay}
+          />
+        )}
+
+        {loading && <div className="loader"></div>}
+
+        {displayedWeather && !loading && (
+          <WeatherCard weather={displayedWeather} />
+        )}
 
       </div>
 
