@@ -8,10 +8,9 @@ import {
   getWeatherByCity,
   getWeatherByCoords,
   getForecast
-} from "./services/api";
+} from "./services/weatherApi";
 
 function App() {
-
   const [weather, setWeather] = useState(null);
   const [forecast, setForecast] = useState([]);
   const [city, setCity] = useState("");
@@ -99,29 +98,18 @@ function App() {
     );
   };
 
-  const displayedWeather =
-    activeDay === -1 ? weather : forecast[activeDay];
+  const displayedWeather = activeDay === -1 ? weather : forecast[activeDay];
 
   return (
     <div className="app">
-
       <div className="card">
 
         <h1>ПОГОДА С НАСТРОЕНИЕМ</h1>
 
-        <SearchBar
-          city={city}
-          setCity={setCity}
-          onSearch={searchCity}
-          onDetect={detectLocation}
-        />
+        <SearchBar city={city} setCity={setCity} onSearch={searchCity} onDetect={detectLocation}/>
 
         {forecast.length > 0 && !error && (
-          <DaysBar
-            forecast={forecast}
-            activeDay={activeDay}
-            setActiveDay={setActiveDay}
-          />
+          <DaysBar forecast={forecast} activeDay={activeDay} setActiveDay={setActiveDay}/>
         )}
 
         {loading && <div className="loader"></div>}
@@ -133,7 +121,6 @@ function App() {
         )}
 
       </div>
-
     </div>
   );
 }

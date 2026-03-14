@@ -1,5 +1,4 @@
 import React from 'react';
-import { WiDaySunny } from 'react-icons/wi';
 
 function ErrorMessage({ message }) {
   return (

@@ -18,10 +18,9 @@ function WeatherCard({ weather }) {
           <div className="temperature">
             {formatTemp(weather.temperature)}°
           </div>
-          <img
-            src={iconUrl}
-            alt="weather"
-          />
+
+          <img src={iconUrl} alt="weather"/>
+
           <div className="description">
             {weather.description}
           </div>
@@ -37,10 +36,12 @@ function WeatherCard({ weather }) {
           <WiHumidity size={28} />
           {weather.humidity}%
         </div>
+
         <div className="weather-item">
           <FaGaugeHigh size={18} />
           {weather.pressure} hPa
         </div>
+        
         <div className="weather-item">
           <WiStrongWind size={28} />
           {weather.wind_speed} м/с

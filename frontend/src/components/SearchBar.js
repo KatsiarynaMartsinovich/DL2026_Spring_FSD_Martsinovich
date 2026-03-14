@@ -12,22 +12,12 @@ function SearchBar({ city, setCity, onSearch, onDetect }) {
 
   return (
     <div className="search-row">
-
       <form className="search" onSubmit={handleSubmit}>
-        <input
-          type="text"
-          placeholder="Введите город"
-          value={city}
-          onChange={(e) => setCity(e.target.value)}
-        />
-
+        <input type="text" placeholder="Введите город" value={city} onChange={(e) => setCity(e.target.value)}/>
         <button type="submit">OK</button>
       </form>
 
-      <button type="button" className="detect-btn" onClick={onDetect}>
-        Найти меня
-      </button>
-
+      <button type="button" className="detect-btn" onClick={onDetect}>Найти меня</button>
     </div>
   );
 }
