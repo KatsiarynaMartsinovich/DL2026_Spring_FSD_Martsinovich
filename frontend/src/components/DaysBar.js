@@ -23,6 +23,21 @@ function DaysBar({ forecast, activeDay, setActiveDay }) {
         const date = new Date();
         date.setDate(today.getDate() + index + 1);
 
+        const frontDate =
+          `${date.getDate()}.${(date.getMonth()+1)
+            .toString()
+            .padStart(2,'0')}`;
+
+        let apiDate = "";
+
+        if (day.date) {
+          const api = new Date(day.date);
+          apiDate =
+            `${api.getDate()}.${(api.getMonth()+1)
+              .toString()
+              .padStart(2,'0')}`;
+        }
+
         return (
           <div
             key={index}
@@ -30,9 +45,8 @@ function DaysBar({ forecast, activeDay, setActiveDay }) {
             onClick={() => setActiveDay(index)}
           >
             <div>{weekDays[date.getDay()]}</div>
-            <div>
-              {date.getDate()}.{(date.getMonth() + 1).toString().padStart(2, '0')}
-            </div>
+
+            <div>{frontDate}</div>
           </div>
         );
       })}

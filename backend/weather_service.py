@@ -72,15 +72,24 @@ def get_forecast_by_city(city: str):
             error_message = data.get("message", "Город не найден")
             return {"error": f"Ошибка API: {error_message}"}
 
+        from datetime import datetime, timedelta
+        tomorrow = (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d")
+        
         days = {}
         for item in data["list"]:
-            date = item["dt_txt"].split(" ")[0]
-            if date not in days:
-                days[date] = format_weather(item)
-            if len(days) == 7:
-                break
+            date_time = item["dt_txt"].split(" ")
+            date = date_time[0]
+            time = date_time[1] if len(date_time) > 1 else ""
+            
+            if date >= tomorrow and time.startswith("15:"):
+                if date not in days:
+                    days[date] = format_weather(item)
+                
+                if len(days) == 6:
+                    break
 
         return list(days.values())
+        
     except requests.exceptions.Timeout:
         return {"error": "Превышено время ожидания ответа от сервиса погоды"}
     except requests.exceptions.ConnectionError:
@@ -92,6 +101,11 @@ def get_forecast_by_city(city: str):
 def format_weather(data):
     main = data["main"] if "main" in data else data
 
+    if "dt_txt" in data:
+        date_part, time_part = data["dt_txt"].split(" ")
+        date = date_part
+        time = time_part[:5]
+
     return {
         "temperature": round(main["temp"]),
         "feels_like": round(main["feels_like"]),
@@ -100,5 +114,5 @@ def format_weather(data):
         "wind_speed": round(data["wind"]["speed"]),
         "description": data["weather"][0]["description"],
         "icon": data["weather"][0]["icon"],
-        "city": data.get("name", "")
+        "city": data.get("name", ""),
     }
