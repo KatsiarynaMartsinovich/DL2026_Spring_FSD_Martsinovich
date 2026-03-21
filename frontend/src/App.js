@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import SearchBar from "./components/SearchBar";
 import WeatherCard from "./components/WeatherCard";
 import DaysBar from "./components/DaysBar";
@@ -21,8 +21,13 @@ function App() {
   const [error, setError] = useState(null);
   const [meme, setMeme] = useState(null);
 
-  // -------------------- ОБНОВЛЕНО --------------------
+  const displayedWeather =
+    activeDay === -1 ? weather : forecast[activeDay];
+
+  // -------------------- ВАЖНО --------------------
   const fetchMeme = async (weatherData) => {
+    if (!weatherData) return;
+
     try {
       const memeData = await getFirstMeme(
         weatherData.main,
@@ -35,7 +40,10 @@ function App() {
       setMeme(null);
     }
   };
-  // --------------------------------------------------
+
+  useEffect(() => {
+    fetchMeme(displayedWeather);
+  }, [displayedWeather]);
 
   const searchCity = async (cityName) => {
     if (!cityName.trim()) {
@@ -55,7 +63,7 @@ function App() {
       setCity(cityName);
       setActiveDay(-1);
 
-      await fetchMeme(current); // <-- передаём погоду
+      setMeme(null);
     } catch (err) {
       setError(err.message);
       setWeather(null);
@@ -91,7 +99,7 @@ function App() {
           setCity(data.city);
           setActiveDay(-1);
 
-          await fetchMeme(data); // <-- передаём погоду
+          setMeme(null);
         } catch (err) {
           setError(err.message);
           setWeather(null);
@@ -122,9 +130,6 @@ function App() {
       }
     );
   };
-
-  const displayedWeather =
-    activeDay === -1 ? weather : forecast[activeDay];
 
   return (
     <div className="app">
