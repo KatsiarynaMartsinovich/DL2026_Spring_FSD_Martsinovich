@@ -10,7 +10,7 @@ import {
   getForecast
 } from "./services/weatherApi";
 
-import { getFirstMeme } from "./services/memeApi"; // <-- новый импорт
+import { getFirstMeme } from "./services/memeApi";
 
 function App() {
   const [weather, setWeather] = useState(null);
@@ -19,17 +19,23 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [activeDay, setActiveDay] = useState(-1);
   const [error, setError] = useState(null);
-  const [meme, setMeme] = useState(null); // <-- новое состояние
+  const [meme, setMeme] = useState(null);
 
-  const fetchMeme = async () => {
+  // -------------------- ОБНОВЛЕНО --------------------
+  const fetchMeme = async (weatherData) => {
     try {
-      const memeData = await getFirstMeme();
+      const memeData = await getFirstMeme(
+        weatherData.main,
+        weatherData.temperature,
+        weatherData.wind_speed
+      );
       setMeme(memeData);
     } catch (err) {
       console.error("Ошибка при получении мема:", err.message);
       setMeme(null);
     }
   };
+  // --------------------------------------------------
 
   const searchCity = async (cityName) => {
     if (!cityName.trim()) {
@@ -49,7 +55,7 @@ function App() {
       setCity(cityName);
       setActiveDay(-1);
 
-      await fetchMeme(); // <-- подгружаем мем после погоды
+      await fetchMeme(current); // <-- передаём погоду
     } catch (err) {
       setError(err.message);
       setWeather(null);
@@ -85,7 +91,7 @@ function App() {
           setCity(data.city);
           setActiveDay(-1);
 
-          await fetchMeme(); // <-- подгружаем мем после погоды
+          await fetchMeme(data); // <-- передаём погоду
         } catch (err) {
           setError(err.message);
           setWeather(null);
@@ -98,7 +104,7 @@ function App() {
       },
       (error) => {
         let errorMessage = "Ошибка при определении местоположения";
-        switch(error.code) {
+        switch (error.code) {
           case error.PERMISSION_DENIED:
             errorMessage = "Доступ к геолокации запрещен";
             break;
@@ -117,7 +123,8 @@ function App() {
     );
   };
 
-  const displayedWeather = activeDay === -1 ? weather : forecast[activeDay];
+  const displayedWeather =
+    activeDay === -1 ? weather : forecast[activeDay];
 
   return (
     <div className="app">
@@ -125,10 +132,19 @@ function App() {
 
         <h1>ПОГОДА С НАСТРОЕНИЕМ</h1>
 
-        <SearchBar city={city} setCity={setCity} onSearch={searchCity} onDetect={detectLocation}/>
+        <SearchBar
+          city={city}
+          setCity={setCity}
+          onSearch={searchCity}
+          onDetect={detectLocation}
+        />
 
         {forecast.length > 0 && !error && (
-          <DaysBar forecast={forecast} activeDay={activeDay} setActiveDay={setActiveDay}/>
+          <DaysBar
+            forecast={forecast}
+            activeDay={activeDay}
+            setActiveDay={setActiveDay}
+          />
         )}
 
         {loading && <div className="loader"></div>}
@@ -138,9 +154,13 @@ function App() {
         {displayedWeather && !loading && !error && (
           <>
             <WeatherCard weather={displayedWeather} />
+
             {meme && (
               <div className="meme">
-                <img src={meme.image_url} alt="Мем" style={{ maxWidth: "100%", marginTop: "10px" }} />
+                <img
+                  src={meme.image_url}
+                  alt="Мем"
+                />
               </div>
             )}
           </>

@@ -20,6 +20,29 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+def detect_weather_category(main: str, temp: float, wind_speed: float):
+    main = main.lower()
+
+    if main == "rain":
+        return "rain"
+    if main == "snow":
+        return "snow"
+    if main == "thunderstorm":
+        return "storm"
+
+    if wind_speed > 15:
+        return "wind"
+
+    if temp > 30:
+        return "hot"
+    if temp < -10:
+        return "cold"
+
+    if main == "clear":
+        return "clear"
+
+    return "cloudy"
+
 
 @app.get("/weather/city")
 def weather_by_city(city: str):
@@ -53,17 +76,25 @@ def forecast(city: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+
 @app.get("/meme/first")
-async def get_first_meme():
+async def get_first_meme(main: str, temp: float, wind_speed: float):
     try:
-        pipeline = [{"$sample": {"size": 1}}]
+        category = detect_weather_category(main, temp, wind_speed)
+
+        print(f"DEBUG: detected category = {category}")
+
+        pipeline = [
+            {"$match": {"weatherCategory": category}},
+            {"$sample": {"size": 1}}
+        ]
+
         cursor = memes_collection.aggregate(pipeline)
         memes = await cursor.to_list(length=1)
         meme_doc = memes[0] if memes else None
 
-        print("DEBUG: meme_doc =", meme_doc)
         if not meme_doc:
-            raise HTTPException(status_code=404, detail="Мем не найден")
+            raise HTTPException(status_code=404, detail=f"Мем не найден для категории {category}")
         
         meme_data = {
             "image_url": meme_doc.get("image_url", None),
@@ -72,7 +103,9 @@ async def get_first_meme():
             "rating": meme_doc.get("rating", 0),
             "status": meme_doc.get("status", None)
         }
+
         return meme_data
+
     except Exception as e:
         print("ERROR in /meme/first:", e)
         raise HTTPException(status_code=500, detail=str(e))

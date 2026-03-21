@@ -200,3 +200,15 @@ h1 {
   color: #fff;
   font-size: 18px;
 }
+
+.meme {
+  display: flex;
+  justify-content: center;
+  margin-top: 25px;
+}
+
+.meme img {
+  max-width: 800px;
+  max-height: 500px;
+  border-radius: 20px;
+}

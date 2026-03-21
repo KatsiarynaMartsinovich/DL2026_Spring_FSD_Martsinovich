@@ -100,6 +100,7 @@ def format_weather(data):
         "pressure": main["pressure"],
         "wind_speed": round(data["wind"]["speed"]),
         "description": data["weather"][0]["description"],
+        "main": data["weather"][0]["main"],
         "icon": data["weather"][0]["icon"],
         "city": data.get("name", ""),
     }
