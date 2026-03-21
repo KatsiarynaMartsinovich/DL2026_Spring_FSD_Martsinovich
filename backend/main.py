@@ -1,12 +1,14 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-
 from weather_service import (
     get_weather_by_city,
     get_weather_by_coords,
     get_forecast_by_city
 )
+
+from database import memes_collection
+from models import Meme
 
 app = FastAPI()
 
@@ -49,4 +51,28 @@ def forecast(city: str):
             raise HTTPException(status_code=404, detail=result["error"])
         return result
     except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/meme/first")
+async def get_first_meme():
+    try:
+        pipeline = [{"$sample": {"size": 1}}]
+        cursor = memes_collection.aggregate(pipeline)
+        memes = await cursor.to_list(length=1)
+        meme_doc = memes[0] if memes else None
+
+        print("DEBUG: meme_doc =", meme_doc)
+        if not meme_doc:
+            raise HTTPException(status_code=404, detail="Мем не найден")
+        
+        meme_data = {
+            "image_url": meme_doc.get("image_url", None),
+            "weatherCategory": meme_doc.get("weatherCategory", None),
+            "number_of_rating": meme_doc.get("number_of_rating", 0),
+            "rating": meme_doc.get("rating", 0),
+            "status": meme_doc.get("status", None)
+        }
+        return meme_data
+    except Exception as e:
+        print("ERROR in /meme/first:", e)
         raise HTTPException(status_code=500, detail=str(e))

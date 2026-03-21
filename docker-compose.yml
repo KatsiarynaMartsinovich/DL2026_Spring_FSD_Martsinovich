@@ -16,7 +16,7 @@ services:
     depends_on:
       - mongodb
     environment:
-      - MONGO_URL=mongodb://mongodb:27017/meme_db
+      - MONGO_URL=mongodb://mongodb:27017/weather_with_mood
 
 volumes:
   mongo_data:

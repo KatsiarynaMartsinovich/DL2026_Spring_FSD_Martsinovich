@@ -1,7 +1,7 @@
 from enum import Enum
 
 class WeatherType(str, Enum):
-    hot = "hot"
+    hot = "hot" 
     cold = "cold"
     rain = "rain"
     snow = "snow"

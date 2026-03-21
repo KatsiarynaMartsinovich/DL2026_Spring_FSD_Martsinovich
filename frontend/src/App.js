@@ -10,6 +10,8 @@ import {
   getForecast
 } from "./services/weatherApi";
 
+import { getFirstMeme } from "./services/memeApi"; // <-- новый импорт
+
 function App() {
   const [weather, setWeather] = useState(null);
   const [forecast, setForecast] = useState([]);
@@ -17,6 +19,17 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [activeDay, setActiveDay] = useState(-1);
   const [error, setError] = useState(null);
+  const [meme, setMeme] = useState(null); // <-- новое состояние
+
+  const fetchMeme = async () => {
+    try {
+      const memeData = await getFirstMeme();
+      setMeme(memeData);
+    } catch (err) {
+      console.error("Ошибка при получении мема:", err.message);
+      setMeme(null);
+    }
+  };
 
   const searchCity = async (cityName) => {
     if (!cityName.trim()) {
@@ -35,11 +48,14 @@ function App() {
       setForecast(forecastData);
       setCity(cityName);
       setActiveDay(-1);
+
+      await fetchMeme(); // <-- подгружаем мем после погоды
     } catch (err) {
       setError(err.message);
       setWeather(null);
       setForecast([]);
       setCity("");
+      setMeme(null);
     } finally {
       setLoading(false);
     }
@@ -68,11 +84,14 @@ function App() {
           setForecast(forecastData);
           setCity(data.city);
           setActiveDay(-1);
+
+          await fetchMeme(); // <-- подгружаем мем после погоды
         } catch (err) {
           setError(err.message);
           setWeather(null);
           setForecast([]);
           setCity("");
+          setMeme(null);
         } finally {
           setLoading(false);
         }
@@ -117,7 +136,14 @@ function App() {
         {error && <ErrorMessage message={error} />}
 
         {displayedWeather && !loading && !error && (
-          <WeatherCard weather={displayedWeather} />
+          <>
+            <WeatherCard weather={displayedWeather} />
+            {meme && (
+              <div className="meme">
+                <img src={meme.image_url} alt="Мем" style={{ maxWidth: "100%", marginTop: "10px" }} />
+              </div>
+            )}
+          </>
         )}
 
       </div>
